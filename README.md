@@ -3,13 +3,13 @@ HUN-REN SZTAKI-val együttműködve a KJIT-n írt szakdolgozatom:
 **Adatvezérelt és physics-informed neurális hálózatok fejlesztése MATLAB/Simulink környezetben gépjármű-dinamika modellezésére**
 
 **Szerző:** Borbiró Dávid  
-**Intézmény:** Budapesti Műszaki és Gazdaságtudományi Egyetem (BME) – Közlekedés- és Járműirányítási Tanszék (KJIT)
+**Intézmény:** Budapesti Műszaki és Gazdaságtudományi Egyetem – Közlekedés- és Járműirányítási Tanszék
 
 ---
 
 ## Áttekintés
 
-A repository a gépjármű-dinamikai kerék-oldalerő becsléshez kifejlesztett MATLAB/Simulink tanítási és kiértékelési keretrendszert tartalmazza. A rendszer azonos feltételek mellett hasonlítja össze:
+A repository a gépjármű-dinamikai kerékoldalerő becsléshez kifejlesztett MATLAB/Simulink tanítási és kiértékelési keretrendszert tartalmazza. A rendszer azonos feltételek mellett hasonlítja össze:
 - a tisztán adatvezérelt mély neurális hálózatot (`DNN`),
 - az ismert nemlineáris Magic Formula 6.1 abroncsmodellel támogatott fizikailag informált hálózatot (`PINN_KNOWN`),
 - valamint az egyszerűsített lineáris abroncsközelítéssel regularizált fizikailag informált hálózatot (`PINN_UNKNOWN`)
