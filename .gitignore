@@ -1,0 +1,19 @@
+# MATLAB / Simulink automatikusan generált és gyorsítótár fájlok
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.m~
+*.slx.autosave
+*.slx.r20*
+*.mex*
+codegen/
+MathWorks/
+
+# Generált eredmények
+results/
+
+# Operációs rendszer segédfájlok
+.DS_Store
+Thumbs.db
+desktop.ini
