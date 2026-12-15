@@ -1,55 +1,54 @@
-function ds = unpack_dataset(source_id, ay_max)
-    if nargin < 2
-        ay_max = 8.0; % Maximálisan megengedett |ay| [m/s^2]
-    end
-
+function ds = unpack_dataset(source_id)
     switch lower(string(source_id))
-        case {"standard", "neu", "cm_data_neu_v3.mat", "cm_data_standard.mat"}
-            mat_file = "CM_data_neu_v3.mat";
+        case {"standard", "cm_data_standard.mat"}
+            mat_file = "CM_data_standard.mat";
             ds_label = "standard";
-        case {"unstable", "own", "cm_data_own-v2.mat", "cm_data_unstable.mat"}
-            mat_file = "CM_data_own-v2.mat";
+        case {"unstable", "cm_data_unstable.mat"}
+            mat_file = "CM_data_unstable.mat";
             ds_label = "unstable";
         otherwise
-            mat_file = string(source_id);
-            ds_label = erase(mat_file, ".mat");
+            error('Ismeretlen adathalmaz-azonosító: %s ("standard" vagy "unstable" megengedett)', string(source_id));
     end
 
-    assert(exist(mat_file, 'file') == 2, 'Nem található a fájl: %s', mat_file);
-    loaded = load(mat_file);
-    data = loaded.data;
-    n_rows = size(data, 1);
+    base_dir = fileparts(mfilename('fullpath'));
+    if isempty(base_dir), base_dir = pwd; end
+    mat_path = fullfile(base_dir, mat_file);
 
-    t  = data(1,:)';
-    vx = data(2,:)';  vy = data(3,:)';
-    ax = data(4,:)';  ay = data(5,:)';
+    assert(isfile(mat_path), 'Nem található a fájl: %s', mat_path);
+    loaded = load(mat_path, 'data');
+    data   = loaded.data;
 
-    FyFL = data(6,:)'; FyFR = data(7,:)';
-    FyRL = data(8,:)'; FyRR = data(9,:)';
+    assert(size(data, 1) == 24, ...
+        'Váratlan csatornaszám a(z) %s fájlban: %d (elvárt: 24 sor).', mat_path, size(data, 1));
 
-    if n_rows == 23
-        % CM_data_neu_v3.mat (standard)
-        YawRate    = data(17,:)';
-        YawAcc     = data(18,:)';
-        SteerAngle = data(19,:)';
-    elseif n_rows == 21
-        % CM_data_own-v2.mat (unstable)
-        YawRate    = data(15,:)';
-        YawAcc     = data(16,:)';
-        SteerAngle = data(17,:)';
-    else
-        error('Ismeretlen adatformátum (%d sor): %s', n_rows, mat_file);
-    end
+    fprintf('   [unpack_dataset] Betöltve: %s (%d csatorna x %d minta)\n', ...
+        mat_path, size(data, 1), size(data, 2));
 
-    X = [vy, vx, ay, ax, SteerAngle, YawRate, YawAcc];
-    Y = [FyFL, FyFR, FyRL, FyRR];
+    % Egységes 24 csatornás CarMaker kimeneti struktúra:
+    %  1: t | 2: vx | 3: vy | 4: ax | 5: ay | 6: az
+    %  7..10: FyFL..FyRR | 11..14: SlipAngleFL..RR | 15..16: SideSlip, SideSlipVel
+    %  17: YawVel | 18: YawRate | 19: YawAcc | 20: SteerAngle | 21..24: FzFL..FzRR
+    t  = data(1, :)';
+    vx = data(2, :)';
+    vy = data(3, :)';
+    ax = data(4, :)';
+    ay = data(5, :)';
+    az = data(6, :)';
 
-    keep = abs(ay) <= abs(ay_max);
+    FyFL = data(7,  :)';
+    FyFR = data(8,  :)';
+    FyRL = data(9,  :)';
+    FyRR = data(10, :)';
+
+    YawRate    = data(18, :)';
+    YawAcc     = data(19, :)';
+    SteerAngle = data(20, :)';
 
     ds.file    = mat_file;
     ds.label   = ds_label;
-    ds.t       = t(keep);
-    ds.YawRate = YawRate(keep);
-    ds.X       = X(keep, :);
-    ds.Y       = Y(keep, :);
+    ds.t       = t;
+    ds.az      = az;
+    ds.YawRate = YawRate;
+    ds.X       = [vy, vx, ay, ax, SteerAngle, YawRate, YawAcc, az];
+    ds.Y       = [FyFL, FyFR, FyRL, FyRR];
 end

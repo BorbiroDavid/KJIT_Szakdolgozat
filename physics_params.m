@@ -1,6 +1,6 @@
 %% Teszt jármű statikus paraméterei [Tesla Model S P85, RWD]
-m = 1191.00;    % kg (eredeti: 2108.00)
-Iz = 1975.000;  % kg*m^2 (eredeti: 3954.288)
+m = 2108.00;    % kg
+Iz = 3954.288;  % kg*m^2
 axle_dist_F = 1.470; % m
 axle_dist_R = 1.500; % m
 axle_dist   =   2.970; % m
@@ -17,7 +17,7 @@ g = 9.81; %m/s^2
 %% Gumikarakterisztika MFeval minta alapján
 
 load('RT_245_35R21_fitted.mat', 'p_fit');
-Fz_0 = 2920;  % A vizsgált kerék statikus terhelése [N] (eredeti: 5150)
+Fz_0 = 5150;  % A vizsgált kerék statikus terhelése [N]
 % Munkapont: alpha = 0, kappa = 0, gamma = 0, phit = 0, Vx = 15 m/s
 input_0 = [Fz_0, 0, 0, 0, 0, 15];
 useMode = 111;

@@ -1,8 +1,8 @@
 %% Create_PINN.m - Physics-Informed Neural Network Tanítása (KNOWN és UNKNOWN esetek)
 %
-% Bemenetek (7): [vy, vx, ay, ax, SteerAngle, YawRate, YawAcc]
+% Bemenetek (8): [vy, vx, ay, ax, SteerAngle, YawRate, YawAcc, az]
 % Kimenetek (4): [FyFL, FyFR, FyRL, FyRR]
-% Hálózat struktúra: 7 -> 16 -> 16 -> 16 -> 4
+% Hálózat struktúra: 8 -> 16 -> 16 -> 16 -> 4
 % Mentett modellek:
 %   PHYSICS_TYPE = 0 -> trained_din_PINN_v3_KNOWN.mat
 %   PHYSICS_TYPE = 1 -> trained_din_PINN_v3_UNKNOWN.mat
@@ -38,7 +38,7 @@ num_features = size(X_tr_raw, 1);
 num_targets  = size(Y_tr_raw, 1);
 N_samples    = size(X_tr_raw, 2);
 
-assert(num_features == 7, 'Create_PINN: X_train nem 7 bemenettel rendelkezik! Futtasd le előbb a Create_XY.m-et.');
+assert(num_features == 8, 'Create_PINN: X_train nem 8 bemenettel rendelkezik! Futtasd le előbb a Create_XY_interp.m vagy Create_XY_extrap.m szkriptet.');
 assert(num_targets == 4,  'Create_PINN: Y_train nem 4 kimenettel rendelkezik!');
 
 %% Tanítási hiperparaméterek

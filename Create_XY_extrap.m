@@ -1,15 +1,17 @@
 %% Create_XY_extrap.m - Extrapolációs tanító és szimulációs adatsor előállítása
 
 % --- 1. Adatsorok kiválasztása ("standard" vagy "unstable") ---
-train_type = "unstable";
-sim_type   = "unstable";
+if ~exist('train_type', 'var') || strlength(string(train_type)) == 0
+    train_type = "standard";
+end
+if ~exist('sim_type', 'var') || strlength(string(sim_type)) == 0
+    sim_type = "standard";
+end
 
 % --- 2. Szűrési korlátok |YawRate| [rad/s] alapján ---
 T1 = 0.20;   % [T1, inf) eltávolítva a tanító adatokból
 S1 = 0.70;   % [S1, inf) eltávolítva a szimulációs adatokból (abs(S1) > abs(T1))
 
-T1 = abs(T1);
-S1 = abs(S1);
 assert(T1 > 0 && S1 > T1, 'Hibás korlátok: abs(S1) > abs(T1) > 0 szükséges!');
 
 % Simulink domain-vizualizáló Constant blokkokkal való kompatibilitás (a < T1)
@@ -53,6 +55,25 @@ T_sim_end = t_sim(end);
 
 X_sim = [t_sim, X_test];
 Y_sim = [t_sim, Y_test];
+
+% Simulink Selector3 bemeneti szélesség szinkronizálása az X_test méretéhez (YawRate = 6. elem)
+slx_dir  = fileparts(mfilename('fullpath'));
+if isempty(slx_dir), slx_dir = pwd; end
+slx_file = fullfile(slx_dir, 'car_net_sim.slx');
+if isfile(slx_file)
+    if bdIsLoaded('car_net_sim') && ~strcmpi(get_param('car_net_sim', 'FileName'), slx_file)
+        close_system('car_net_sim', 0);
+    end
+    if ~bdIsLoaded('car_net_sim')
+        load_system(slx_file);
+    end
+    req_width = num2str(size(X_test, 2));
+    if ~strcmp(get_param('car_net_sim/Selector3', 'InputPortWidth'), req_width)
+        set_param('car_net_sim/Selector3', 'InputPortWidth', req_width, 'Indices', '6');
+        save_system('car_net_sim', slx_file);
+        clear mex; %#ok<CLMEX>
+    end
+end
 
 exp_mode      = "extrap";
 case_tag      = sprintf('%s_%s_%s', exp_mode, ds_tr.label, ds_sim.label);

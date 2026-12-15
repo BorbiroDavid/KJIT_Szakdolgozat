@@ -1,8 +1,8 @@
 %% Create_Net.m - Deep Neural Network Multi-Step Horizont Tanítása (CarMaker Adatok)
 %
-% Bemenetek (7): [vy, vx, ay, ax, SteerAngle, YawRate, YawAcc]
+% Bemenetek (8): [vy, vx, ay, ax, SteerAngle, YawRate, YawAcc, az]
 % Kimenetek (4): [FyFL, FyFR, FyRL, FyRR]
-% Hálózat struktúra: 7 -> 16  -> 16 -> 16 -> 4
+% Hálózat struktúra: 8 -> 16  -> 16 -> 16 -> 4
 % Beépített Target Scaling (Simulink kompatibilis Newton kimenet)
 % Mentett modellek: 
      % trained_din_PINN_v3.mat
@@ -41,13 +41,13 @@ num_features = size(X_tr, 1);
 num_targets  = size(Y_tr, 1);
 N_samples    = size(X_tr, 2);
 
-assert(num_features == 7, 'Create_Net: X_train nem 7 bemenettel rendelkezik! Futtasd le előbb a Create_XY.m-et.');
+assert(num_features == 8, 'Create_Net: X_train nem 8 bemenettel rendelkezik! Futtasd le előbb a Create_XY_interp.m vagy Create_XY_extrap.m szkriptet.');
 assert(num_targets == 4,   'Create_Net: Y_train nem 4 kimenettel rendelkezik!');
 
 %% 3. Bemeneti ÉS Kimeneti Statisztikák (Z-score Normalizáció)
-% Bemeneti statisztikák (6 bemenet)
-mu_in = mean(X_tr, 2)';            % [1 x 7]
-sigma_in = std(X_tr, 0, 2)';       % [1 x 7]
+% Bemeneti statisztikák (8 bemenet)
+mu_in = mean(X_tr, 2)';            % [1 x 8]
+sigma_in = std(X_tr, 0, 2)';       % [1 x 8]
 sigma_in(sigma_in < 1e-6) = 1e-4;  % Zéróosztás elleni védelem
 
 % Kimeneti statisztikák (Target Scaling a fizikai tartomány kezeléséhez)
